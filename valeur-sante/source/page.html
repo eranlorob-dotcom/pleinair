@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valeur santé du plein air</title>
+<meta name="claude:search" content="Calculatrice pour Mont-Tremblant qui suit la chaîne causale d’un site de plein air : résidents proches, pratique, activité ajoutée, décès et dépressions évités, puis valeur en dollars avec fourchette. On modifie les hypothèses et on voit ce qui change le résultat. Page aux couleurs marine et sarcelle. Autres noms : outil inspiré de HEAT, évaluation économique des sentiers.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0930);--ink:light-dark(#14143a,#eef0fb);--ink2:light-dark(#3f4470,#c4c8ea);--line:light-dark(#cfd5ea,#34327a);--champ:light-dark(#eef1fb,#181a52);--lien:light-dark(#0366a6,#6fd6d5);--moins:light-dark(#c2410c,#d9672f);--plus:light-dark(#0482D3,#3f97e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.nuit{background:#140C74;color:#fff;--ink2:#d5d8f5;--lien:#7fe0df}
+h1{font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.05;font-weight:900;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.12;font-weight:700;margin:0 0 10px;text-wrap:balance}h3{font-size:1.1rem;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--lien)}.pt{font-size:.92rem;color:var(--ink2)}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid #21AEAD;outline-offset:2px}
+.tete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.gros{font-size:clamp(3rem,7vw,5.2rem);font-weight:900;line-height:1;white-space:nowrap}
+.pres{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+.pres button,.bt{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #8f8bdc;background:transparent;cursor:pointer;font-weight:600}
+.pres button:hover{background:#ffffff1c}.pres [aria-pressed=true]{background:#21AEAD;border-color:#21AEAD;color:#0b0930}
+.bt{border-color:var(--line);background:var(--champ)}
+/* chaîne */
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 34px;margin-top:30px;list-style:none;padding:0}
+.ch>li{position:relative;border-top:5px solid #21AEAD;padding:20px 0 0}
+.ch>li::before{content:"";position:absolute;top:-13px;left:0;width:21px;height:21px;border-radius:50%;background:#fff;border:5px solid #21AEAD}
+.ch>li:not(:last-child)::after{content:"";position:absolute;top:-5px;right:-34px;width:34px;border-top:5px solid #21AEAD}
+.ch b{display:block;font-size:clamp(1.8rem,3vw,2.5rem);font-weight:900;line-height:1.1}.ch .t{font-weight:700}
+.ch p{font-size:.95rem;color:var(--ink2);margin:6px 0 0}.pr{display:inline-block;margin-top:10px;font-size:.85rem;font-weight:600;padding:3px 10px;border-radius:5px;background:#ffffff1f}
+.pr.f{background:#f7c59f;color:#3d1803}.pr.o{background:#9fe5e4;color:#07302f}
+.br{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:34px;margin-top:38px}
+.br>div{border-top:5px solid #21AEAD;padding-top:16px}.br>.c{border-top-style:dashed}
+.br b{display:block;font-size:clamp(1.8rem,3vw,2.5rem);font-weight:900;line-height:1.1}.br p{font-size:.95rem;color:var(--ink2);margin:6px 0 0}.br .t{font-weight:700}
+/* contrôles */
+.reg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 40px;margin-top:22px}
+.reg fieldset{border:0;padding:0;margin:0}.reg legend{font-weight:700;font-size:1.15rem;padding:0;margin-bottom:8px}
+label{display:block;font-size:.98rem;margin-bottom:14px}label small{display:block;font-size:.86rem;color:var(--ink2);line-height:1.35}
+label input,label select{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--champ);font-size:16px}
+table{border-collapse:collapse;width:100%}th{text-align:start;font-size:.88rem;color:var(--ink2);font-weight:600}th,td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+.act input{width:100%;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--champ);font-size:16px}.act td:first-child{width:48%;line-height:1.25}.act small{display:block;color:var(--ink2);font-size:.84rem}
+/* tornade */
+.to{margin-top:22px;position:relative}.rg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 20px;align-items:center;padding:7px 0}
+.rg .n{line-height:1.25}.rg .n small{display:block;color:var(--ink2);font-size:.86rem}
+.pi{position:relative;height:42px;margin:0 66px}.pi::before{content:"";position:absolute;left:var(--z);top:-7px;bottom:-7px;border-left:2px solid var(--ink)}
+.pi i{position:absolute;top:9px;height:24px}.pi .g{background:var(--moins);border-radius:4px 0 0 4px}.pi .d{background:var(--plus);border-radius:0 4px 4px 0}
+.pi span{position:absolute;top:9px;line-height:24px;font-size:.88rem;white-space:nowrap}.pi .vg{transform:translateX(calc(-100% - 7px))}.pi .vd{transform:translateX(7px)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.92rem}.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-inline-end:7px;vertical-align:-2px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}
+.ba{margin:14px 0}.ba div{height:22px;background:var(--champ);border-radius:4px;overflow:hidden}.ba i{display:block;height:100%;background:#21AEAD;border-radius:0 4px 4px 0}
+.scroll{overflow-x:auto}.src td{font-size:.95rem;vertical-align:top;padding-block:10px;line-height:1.4}.src th{padding-right:14px}.src td{padding-right:14px}
+ul.p{padding-inline-start:20px;margin:0;max-width:70ch}ul.p li{margin-bottom:8px}
+@media(max-width:900px){.reg{grid-template-columns:repeat(2,minmax(0,1fr))}.reg .l{grid-column:1/-1}}
+@media(max-width:760px){.tete,.duo,.br,.reg{grid-template-columns:minmax(0,1fr)}
+ .ch{grid-template-columns:minmax(0,1fr);gap:0}.ch>li{border-top:0;border-inline-start:5px solid #21AEAD;margin-inline-start:9px;padding:0 0 26px 24px}.ch>li:last-child{padding-bottom:0}
+ .ch>li::before{top:4px;left:-13px}.ch>li:not(:last-child)::after{display:none}.br{gap:26px}.rg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.src{font-size:15px}.stack thead{display:none}.stack tr{display:block;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+</style></head><body>
+<div class="band nuit"><div class="in">
+ <div class="tete"><div><h1>Que vaut, pour la santé, un site de plein air?</h1>
+ <p>Mont-Tremblant, site fictif. La chaîne va de l’implantation du site aux décès et aux dépressions évités, puis aux dollars.</p>
+ <p class="pt" style="margin:0">Prototype inspiré de HEAT; ce n’est pas un outil de l’OMS. Hypothèses à valider.</p></div>
+ <div aria-live="polite"><div class="gros" id="tot"></div><p style="margin:8px 0 0"><span id="totp"></span></p></div></div>
+ <div class="pres" role="group" aria-label="Scénarios" id="pres"></div>
+ <ol class="ch" id="chaine"></ol>
+ <div class="br" id="branches"></div>
+</div></div>
+
+<div class="band"><div class="in"><h2>Modifiez les hypothèses</h2><p>Les résultats se recalculent à chaque changement. Tout vaut pour les adultes de 20 à 74 ans, comme dans HEAT pour la marche.</p>
+<div class="reg">
+ <fieldset class="l"><legend>Site et pratique</legend>
+  <label>Adultes qui vivent près du site<input id="adultes" type="number" min="0" max="20000" step="100" value="2500"><small>Hypothèse. La ville compte environ 7 900 adultes de 20 à 74 ans (2021).</small></label>
+  <label>Part qui devient pratiquante régulière (%)<input id="part" type="number" min="0" max="100" step="1" value="20"><small>Hypothèse : 20 % de 2 500 donne 500 personnes.</small></label>
+  <label>Part de l’activité vraiment nouvelle (%)<input id="nouveau" type="number" min="0" max="100" step="5" value="50"><small>Hypothèse. Le reste remplace une activité déjà faite ailleurs.</small></label></fieldset>
+ <fieldset class="l"><legend>Activités, par pratiquant</legend>
+  <table class="act"><thead><tr><th>Activité</th><th>Heures par semaine</th><th>Semaines par an</th></tr></thead><tbody>
+  <tr><td>Marche en sentier<small>5,3 MET</small></td><td><input id="h0" aria-label="Marche en sentier, heures par semaine" type="number" min="0" max="20" step="0.5" value="1"></td><td><input id="s0" aria-label="Marche en sentier, semaines" type="number" min="0" max="52" value="40"></td></tr>
+  <tr><td>Ski de fond<small>8,5 MET</small></td><td><input id="h1" aria-label="Ski de fond, heures par semaine" type="number" min="0" max="20" step="0.5" value="0"></td><td><input id="s1" aria-label="Ski de fond, semaines" type="number" min="0" max="52" value="12"></td></tr>
+  <tr><td>Raquette<small>5,3 MET</small></td><td><input id="h2" aria-label="Raquette, heures par semaine" type="number" min="0" max="20" step="0.5" value="0"></td><td><input id="s2" aria-label="Raquette, semaines" type="number" min="0" max="52" value="12"></td></tr>
+  <tr><td>Vélo, rythme léger<small>6,8 MET</small></td><td><input id="h3" aria-label="Vélo, heures par semaine" type="number" min="0" max="20" step="0.5" value="0"></td><td><input id="s3" aria-label="Vélo, semaines" type="number" min="0" max="52" value="24"></td></tr>
+  <tr><td>Baignade en lac<small>6,0 MET</small></td><td><input id="h4" aria-label="Baignade, heures par semaine" type="number" min="0" max="20" step="0.5" value="0"></td><td><input id="s4" aria-label="Baignade, semaines" type="number" min="0" max="52" value="10"></td></tr></tbody></table></fieldset>
+ <fieldset class="l"><legend>Personnes et valeurs</legend>
+  <label>Niveau d’activité avant le projet<select id="niveau"><option value="pop">Comme les adultes du Québec</option><option value="inactifs">Surtout des personnes inactives</option><option value="actifs">Surtout des personnes déjà actives</option></select></label>
+  <label>Âge des pratiquants<select id="age"><option value="ville">Comme la ville, 20 à 74 ans</option><option value="jeunes">20 à 59 ans</option><option value="aines">50 à 74 ans</option></select></label>
+  <label>Période<select id="horizon"><option value="10">10 ans</option><option value="20">20 ans</option><option value="30">30 ans</option></select></label>
+  <label>Part venant de secteurs défavorisés (%)<input id="defav" type="number" min="0" max="100" value="46"><small>46 % des résidents de la ville y vivent.</small></label></fieldset>
+ <fieldset><legend>Dollars</legend>
+  <label>Valeur d’un décès évité ($)<input id="vvs" type="number" min="0" step="10000" value="4182625"><small>Ministère des Transports, dollars de 2019.</small></label>
+  <label>Taux d’actualisation (%)<input id="actu" type="number" min="0" max="10" step="0.1" value="2.7"></label></fieldset>
+ <fieldset><legend>Dépression</legend>
+  <label>Coût annuel d’un cas ($)<input id="coutDep" type="number" min="0" step="100" value="8244"><small>Soins et aide sociale, Manitoba, dollars de 2018.</small></label>
+  <label>Années de coûts par cas<input id="dureeDep" type="number" min="1" max="20" value="1"><small>Hypothèse prudente : une seule année.</small></label></fieldset>
+ <fieldset><legend>Coût du site, facultatif</legend>
+  <label>Implantation ($)<input id="cout" type="number" min="0" step="50000" value="0"></label>
+  <label>Entretien par an ($)<input id="entretien" type="number" min="0" step="5000" value="0"></label><p class="pt" id="ratio"></p></fieldset>
+</div>
+<p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"><button class="bt" id="copier">Copier les résultats</button><button class="bt" id="zero">Remettre les valeurs de départ</button></p>
+</div></div>
+
+<div class="band" style="background:var(--champ);--champ:var(--bg)"><div class="in"><h2 id="tt"></h2>
+<p>Chaque ligne change une seule hypothèse; les autres restent comme ci-dessus. Le trait vertical est le résultat actuel.</p>
+<div class="leg"><span><i style="background:var(--moins)"></i>Résultat plus bas</span><span><i style="background:var(--plus)"></i>Résultat plus haut</span></div><div class="to" id="to"></div></div></div>
+
+<div class="band"><div class="in duo">
+ <div><h2>À qui vont les gains?</h2><p id="eqt"></p><div id="eq"></div><p class="pt">Secteurs défavorisés : quintiles 4 et 5 de l’indice combiné, à l’échelle du réseau territorial (ComRTS, INSPQ 2021). La ville n’en compte aucun au quintile 4. Le calcul donne à tous la même mortalité; il sous-estime donc sans doute les gains en secteur défavorisé.</p></div>
+ <div><h2>Le résultat est-il plausible?</h2><h3>Comparé aux sites réels</h3><p id="v1"></p><h3>Comparé à la formule de HEAT</h3><p id="v2"></p></div>
+</div></div>
+
+<div class="band nuit"><div class="in"><h2>Ce que les dollars ne montrent pas</h2>
+<div class="duo"><ul class="p"><li><strong>La santé mentale pèse peu en dollars, pas en vies touchées.</strong> On compte seulement les coûts publics d’une dépression. La souffrance et le travail perdu n’y sont pas.</li><li><strong>L’effet propre de la nature n’est pas chiffré.</strong> Passer au moins 120 minutes par semaine en nature va de pair avec un meilleur bien-être, mais l’étude ne prouve pas la cause.</li><li><strong>La mortalité liée à la dépression est déjà comptée.</strong> La courbe porte sur les décès de toutes causes; l’ajouter compterait deux fois le même gain.</li></ul>
+<ul class="p"><li><strong>À soustraire :</strong> blessures et noyades, non calculées ici.</li><li><strong>À ajouter :</strong> enfants, personnes de 75 ans et plus, touristes, diabète et autres maladies, liens sociaux.</li><li><strong>Un petit nombre reste un petit nombre.</strong> Une fraction de décès évité est une moyenne attendue, pas une personne que l’on pourra nommer.</li></ul></div></div></div>
+
+<div class="band"><div class="in"><h2>Méthode et sources</h2>
+<p>On convertit les heures en dose d’activité au-dessus du repos. On lit ensuite, sur deux courbes publiées, la baisse du risque entre le niveau de départ et le nouveau niveau. Les effets montent de 20 % par année pendant cinq ans, comme dans HEAT. La fourchette vient de 3 000 tirages qui font varier la pratique, les heures, la part nouvelle et les deux courbes. Les écarts des trois premières sont des hypothèses.</p>
+<div class="scroll"><table class="src stack"><thead><tr><th>Maillon</th><th>Valeur utilisée</th><th>Source</th><th>Limite</th></tr></thead><tbody id="src"></tbody></table></div>
+<p class="pt" style="margin-top:18px">Prototype du 22 décembre 2026.</p></div></div>
+<script>
+/*MOTEUR*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), N=(n,d=0)=>Number(n).toLocaleString('fr-CA',{maximumFractionDigits:d,minimumFractionDigits:d});
+const c2=n=>{if(!n)return 0;const e=Math.pow(10,Math.floor(Math.log10(Math.abs(n)))-1);return Math.round(n/e)*e};
+const D=v=>{const n=c2(v);return Math.abs(n)>=1e6?N(n/1e6,n>=1e7?0:1)+' M$':N(n)+' $'};
+const pc=(v,d=0)=>N(v*100,d)+' %', q1=v=>N(v,v<10?1:0);
+const pl=(v,s,p)=>v<2?s:p;
+const MET=[5.3,8.5,5.3,6.8,6], CH=['adultes','part','nouveau','niveau','age','horizon','defav','vvs','actu','coutDep','dureeDep','cout','entretien','h0','s0','h1','s1','h2','s2','h3','s3','h4','s4'];
+const BASE=Object.fromEntries(CH.map(i=>[i,$(i).value]));
+const S=[['500 marcheurs de plus',{}],['Quatre saisons',{h0:'1',s0:'28',h1:'1',h2:'0.5',h3:'1'}],['Quartier défavorisé, gens inactifs',{niveau:'inactifs',defav:'80'}],['Adeptes déjà actifs',{niveau:'actifs',nouveau:'25',defav:'20'}]];
+$('pres').innerHTML=S.map((s,i)=>`<button id="sc${i}" aria-pressed="false">${s[0]}</button>`).join('');
+const num=i=>{const e=$(i),v=parseFloat(e.value);return Math.min(e.max===''?Infinity:+e.max,Math.max(e.min===''?0:+e.min,isFinite(v)?v:0))};
+const lire=()=>({adultes:num('adultes'),part:num('part')/100,nouveau:num('nouveau')/100,niveau:$('niveau').value,age:$('age').value,horizon:+$('horizon').value,incid:.012,
+  vvs:num('vvs'),actu:num('actu')/100,coutDep:num('coutDep'),dureeDep:num('dureeDep'),act:MET.map((met,i)=>({met,h:num('h'+i),sem:num('s'+i)}))});
+let texte='';
+function rendre(){
+  const x=lire(),r=calcul(x),f=simuler(x),H=x.horizon;
+  $('tot').textContent=D(r.total);
+  $('totp').textContent=r.total?`sur ${H} ans, avec une fourchette de ${D(f.total[0])} à ${D(f.total[1])}. C’est une valeur pour la société, pas une économie pour le réseau de la santé.`:'Aucune activité ajoutée : aucun gain à compter.';
+  S.forEach((s,i)=>$('sc'+i).setAttribute('aria-pressed',CH.every(k=>$(k).value===(s[1][k]??BASE[k]))));
+  const E=[[N(x.adultes),'adultes près du site','L’accès rend la pratique possible, sans la garantir.','Donnée à mesurer',''],
+   [N(r.prat),'pratiquants réguliers',`${pc(x.part)} des adultes proches, ${N(r.hAn)} heures par an chacun.`,'Preuve faible','f'],
+   [N(r.hAn*x.nouveau)+' h','d’activité nouvelle par an',`Par pratiquant. ${pc(1-x.nouveau)} des heures remplacent une autre activité.`,'Preuve faible','f'],
+   ['−'+pc(r.rM,1),'de risque de décès',`Et −${pc(r.rD,1)} de risque de dépression, à plein effet.`,'Preuve solide, observationnelle','o']];
+  $('chaine').innerHTML=E.map(e=>`<li><b>${e[0]}</b><span class="t">${e[1]}</span><p>${e[2]}</p><span class="pr ${e[4]}">${e[3]}</span></li>`).join('');
+  $('branches').innerHTML=`<div><span class="t">Santé physique</span><b>${N(r.dec,1)} décès ${pl(r.dec,'évité','évités')}</b><p>Fourchette : ${N(f.dec[0],1)} à ${N(f.dec[1],1)} sur ${H} ans. Valeur : ${D(r.vM)}.</p></div>
+   <div><span class="t">Santé mentale</span><b>${N(r.dep,1)} ${pl(r.dep,'dépression évitée','dépressions évitées')}</b><p>Fourchette : ${N(f.dep[0],1)} à ${N(f.dep[1],1)} sur ${H} ans. Coûts publics évités : ${D(r.vD)}.</p></div>
+   <div class="c"><span class="t">Non chiffré</span><b>Bien-être</b><p>Effet propre de la nature, liens sociaux, enfants. Ces gains s’ajouteraient aux dollars affichés.</p></div>`;
+  // coût
+  const c=num('cout'),en=num('entretien');let ce=c;for(let a=1;a<=H;a++)ce+=en/Math.pow(1+x.actu,a);
+  const k=ce?r.total/ce:0;$('ratio').textContent=ce?`${D(ce)} de coûts sur ${H} ans : chaque dollar investi rapporte environ ${N(k,2)} $ en valeur santé (${N(f.total[0]/ce,2)} à ${N(f.total[1]/ce,2)} $).`:'Entrez un coût pour le comparer à la valeur santé.';
+  // sensibilité
+  const v=o=>calcul({...x,...o}).total, ha=m=>({act:x.act.map(a=>({...a,h:a.h*m}))});
+  const T=[['Nombre de pratiquants','moitié moins à moitié plus',v({part:x.part*.5}),v({part:x.part*1.5})],
+   ['Part de l’activité nouvelle','25 % à 75 %',v({nouveau:.25}),v({nouveau:.75})],
+   ['Niveau d’activité de départ','surtout actifs à surtout inactifs',v({niveau:'actifs'}),v({niveau:'inactifs'})],
+   ['Âge des pratiquants','20 à 59 ans ou 50 à 74 ans',v({age:'jeunes'}),v({age:'aines'})],
+   ['Heures par pratiquant','30 % de moins à 30 % de plus',v(ha(.7)),v(ha(1.3))],
+   ['Valeur d’un décès évité','2,7 M$ (capital humain) à 4,2 M$',v({vvs:2676502}),v({vvs:4182625})],
+   ['Courbe de mortalité','bornes de l’intervalle à 95 %',v({kM:1-1.96*P.sdMort}),v({kM:1+1.96*P.sdMort})],
+   ['Années de coûts d’une dépression','1 an à 10 ans',v({dureeDep:1}),v({dureeDep:10})]].map(t=>({n:t[0],s:t[1],a:Math.min(t[2],t[3]),b:Math.max(t[2],t[3])})).sort((p,q)=>(q.b-q.a)-(p.b-p.a));
+  const z=r.total,lo=Math.min(z,...T.map(t=>t.a)),hi=Math.max(z,...T.map(t=>t.b)),X=u=>hi>lo?(u-lo)/(hi-lo)*100:50;
+  $('tt').textContent=z?`Ce qui change le plus le résultat : ${T[0].n.charAt(0).toLowerCase()+T[0].n.slice(1)}`:'Ce qui change le résultat';
+  $('to').innerHTML=T.map(t=>{const g=Math.min(t.a,z),d=Math.max(t.b,z);
+   return `<div class="rg" title="${t.n} : ${D(t.a)} à ${D(t.b)}"><div class="n">${t.n}<small>${t.s}</small></div><div class="pi" style="--z:${X(z)}%">${g<z?`<i class="g" style="left:${X(g)}%;width:${X(z)-X(g)}%"></i>`:''}${d>z?`<i class="d" style="left:${X(z)}%;width:${X(d)-X(z)}%"></i>`:''}<span class="vg" style="left:${X(g)}%">${D(t.a)}</span><span class="vd" style="left:${X(d)}%">${D(t.b)}</span></div></div>`}).join('');
+  // équité
+  const df=num('defav')/100;
+  $('eqt').textContent=`Les secteurs défavorisés recevraient ${pc(df)} des gains, soit ${D(r.total*df)}, alors qu’ils regroupent 46 % des résidents. ${df<.44?'Le site creuserait l’écart.':df>.48?'Le site aiderait à réduire l’écart.':'Le site suivrait la répartition actuelle.'}`;
+  $('eq').innerHTML=[['Part des gains',df],['Part des résidents',.46]].map(b=>`<div class="ba">${b[0]} : ${pc(b[1])}<div><i style="width:${b[1]*100}%"></i></div></div>`).join('');
+  // plausibilité
+  const m=r.minRes;
+  $('v1').textContent=`Le scénario ajoute ${N(m,1)} minutes par semaine par adulte proche. Les études de nouveaux sentiers suggèrent environ 24 minutes (8 à 40), mais elles sont toutes à haut risque de biais, et une voie verte de Belfast n’a montré aucun gain après six mois. ${m<8?'Votre hypothèse est donc prudente.':m<=40?'Votre hypothèse est dans cette plage.':'Votre hypothèse est très optimiste.'}`;
+  $('v2').textContent=`Avec la formule linéaire de HEAT pour la marche, le même scénario donnerait ${D(r.heatV)}. L’écart vient surtout de la courbe utilisée ici : elle accorde plus de gains aux personnes inactives.`;
+  texte=`Valeur santé d’un site de plein air, Mont-Tremblant (prototype, hypothèses non validées)
+Adultes proches : ${N(x.adultes)}; pratiquants : ${N(r.prat)}; ${N(r.hAn)} h par an; part nouvelle : ${pc(x.nouveau)}
+Niveau de départ : ${$('niveau').selectedOptions[0].text}; âge : ${$('age').selectedOptions[0].text}
+Décès évités sur ${H} ans : ${N(r.dec,1)} (${N(f.dec[0],1)} à ${N(f.dec[1],1)})
+Dépressions évitées sur ${H} ans : ${N(r.dep,1)} (${N(f.dep[0],1)} à ${N(f.dep[1],1)})
+Valeur : ${D(r.total)} (${D(f.total[0])} à ${D(f.total[1])}); formule de HEAT : ${D(r.heatV)}`;
+}
+const poser=o=>{for(const k of CH){const e=$(k),v=o[k]??BASE[k];if(e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}}rendre()};
+S.forEach((s,i)=>$('sc'+i).onclick=()=>poser(s[1]));$('zero').onclick=()=>poser({});
+$('copier').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(texte);b.textContent='Copié'}catch{b.textContent='Copie refusée par le navigateur'}setTimeout(()=>b.textContent='Copier les résultats',2500)};
+document.addEventListener('input',rendre);
+const A=(u,t)=>`<a href="${u}">${t}</a>`;
+$('src').innerHTML=[
+ ['Population','7 928 adultes de 20 à 74 ans',A('https://www.citypopulation.de/en/canada/quebec/admin/_/2478102__mont_tremblant','Recensement de 2021')+', repris par City Population','Les 70 à 74 ans sont estimés selon la structure du RLS des Laurentides.'],
+ ['Du site à la pratique','Taille d’effet de 0,12 (0,04 à 0,20)',A('https://pmc.ncbi.nlm.nih.gov/articles/PMC11951833/','Méta-analyse de 11 études de nouveaux sentiers, 2025')+'; '+A('https://link.springer.com/article/10.1186/s12966-021-01213-9','voie verte de Belfast'),'Sert de vérification seulement. La conversion en minutes suppose un écart-type de 200 minutes par semaine.'],
+ ['Intensité','MET de chaque activité, moins 1 pour le repos',A('https://pacompendium.com/','Compendium of Physical Activities, 2024'),'Moyennes pour adultes; le terrain et le rythme varient.'],
+ ['Niveau de départ','37 % inactifs, 18 % un peu actifs, 45 % au niveau recommandé',A('https://www.lavalensante.com/fileadmin/internet/cisss_laval/Documentation/Sante_publique/Feuillets/Feuillet_activite_physique_Final_Diffusion.pdf','EQSP 2020-2021, Québec'),'Moyenne québécoise de 15 ans et plus, pas celle de Mont-Tremblant. Les deux autres profils sont des hypothèses.'],
+ ['Activité et mortalité','−23 %, −31 % et −34 % à 4,4, 8,75 et 17,5 MET-h par semaine',A('https://ora.ox.ac.uk/objects/uuid:c40754db-0077-4fbc-9d17-4bc9a65a8d9b/files/rfx719p96m','Garcia et coll., 2023'),'Études de cohortes : une association, avec un risque de confusion.'],
+ ['Activité et dépression','−18 % et −25 % à 4,4 et 8,8 MET-h par semaine',A('https://pmc.ncbi.nlm.nih.gov/articles/PMC9008579/','Pearce et coll., 2022'),'La dépression réduit aussi l’activité; l’effet causal peut être plus faible.'],
+ ['Décès attendus','4,9 pour 1 000 adultes par an',A('https://www.inspq.qc.ca/sites/default/files/2024-04/3479-surmortalite-mortalite-COVID-19-QC_0.pdf','INSPQ, décès attendus en 2022')+' et '+A('https://www.donneesquebec.ca/recherche/dataset/estimations-et-projections-de-population-comparables','population du MSSS'),'Taux du Québec par âge. Le taux des 70 à 74 ans est interpolé.'],
+ ['Nouveaux cas de dépression','1,2 % des adultes par an',A('https://crdcn.ca/publication/the-incidence-of-major-depression-in-canada-the-national-population-health-survey/','Enquête nationale, Canada')+' : 7,2 % sur six ans','Données de 2000 à 2007, sans doute plus basses qu’aujourd’hui.'],
+ ['Valeur d’un décès évité','4,18 M$ (dollars de 2019)',A('https://www.transports.gouv.qc.ca/fr/entreprises-partenaires/entreprises-reseaux-routier/guides-formulaires/documents-gestionprojetsroutiers/guide-avantages-couts-projets-publics.pdf','Ministère des Transports')+'; actualisation de 2,7 % : '+A('https://www.ciusss-capitalenationale.gouv.qc.ca/sites/d8/files/docs/SantePublique/VivreSante/Rapport_Benefices-mobilite.pdf','CIUSSS de la Capitale-Nationale'),'Ce que la société accepte de payer pour réduire un risque; pas une dépense évitée.'],
+ ['Coût d’une dépression','8 244 $ par an (dollars de 2018)',A('https://pmc.ncbi.nlm.nih.gov/articles/PMC7265616','Étude du Manitoba'),'Écart avec des personnes sans dépression. Exclut le travail perdu.'],
+ ['Nature et bien-être','Non chiffré',A('https://pmc.ncbi.nlm.nih.gov/articles/PMC6565732','White et coll., 2019'),'Étude transversale : la cause n’est pas établie.'],
+ ['Défavorisation','46 % des résidents en secteur ComRTS 5',A('https://www.donneesquebec.ca/recherche/dataset/indice-de-defavorisation-du-quebec-2021','INSPQ, 2021'),'Calculé sans les 1 163 résidents des aires sans indice.'],
+ ['Délai et plafond d’âge','5 ans; 20 à 74 ans',A('https://www.who.int/europe/publications/i/item/9789289058377','HEAT, OMS'),'Guide de 2017 lu; la mise à jour de 2024 n’a pas pu être ouverte.']
+].map(l=>`<tr>${l.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+rendre();
+}
+</script>
+/*HOT*/
+</body></html>
