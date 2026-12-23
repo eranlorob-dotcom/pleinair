@@ -47,3 +47,12 @@ td .lien{font-size:.83rem;padding:0;min-height:0}
  #panel-toggle{display:block;left:auto!important;right:14px;top:auto;bottom:calc(56vh + 8px);width:auto;height:36px;padding:0 13px;border-radius:9px}#panel-toggle.shifted{bottom:26px}
  .main.collapsed .panel{display:none}#statut{top:56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Couleurs de la carte : foncé (photo ou carte simplifiée), clair (carte du gouvernement) ===== */
+:root{--pt-gagne:#fff;--pt-halo:#5fd0cf;--pt-acces:#21AEAD;--pt-sans:#8b8fc4;--trace:#fff;--trace-velo:#6aa6e8;--trait-zone:#2a2870;--defav-op:.5}
+:root.clair{--pt-gagne:#d6127e;--pt-halo:#fff;--pt-acces:#0a7271;--pt-sans:#70748f;--trace:#140C74;--trace-velo:#0366a6;--trait-zone:#7d78c9;--defav-op:.24;--parc:#3c9a52b0}
+:root.photo{--parc:#3ddc84a0;--defav-op:.4}
+#fonds{position:absolute;top:14px;right:58px;z-index:650;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:300px}
+#fonds button{min-height:36px;padding:6px 13px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:.88rem;font-weight:600;cursor:pointer}
+#fonds button:first-child{border-radius:9px 0 0 9px}#fonds button:nth-child(2){border-radius:0 9px 9px 0;border-left:0}#fonds [aria-pressed=true]{background:var(--teal-d);color:var(--white)}
+#fond-avis{width:100%;margin-top:6px;padding:7px 11px;background:var(--panel);border-radius:9px;font-size:.82rem;line-height:1.35;color:var(--ink2)}
+@media(max-width:800px){#fonds{top:12px;right:52px;max-width:220px}#fonds button{padding:6px 9px;font-size:.82rem}}

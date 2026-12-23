@@ -38,13 +38,14 @@
   <h2>Comparer des scénarios</h2>
   <div class="rang" style="margin-top:0"><button class="btn fort" id="garder" disabled>Garder ce scénario</button></div>
   <div id="comparer" style="margin-top:10px"></div>
-  <div class="src">Sources : OpenStreetMap et Overture Maps (16 décembre 2026); indice de défavorisation matérielle, INSPQ 2021. Mise à jour 2026-12-22.</div>
+  <div class="src">Fonds de carte : gouvernement du Québec. Données : OpenStreetMap et Overture Maps (16 décembre 2026); indice de défavorisation matérielle, INSPQ 2021. Mise à jour 2026-12-22.</div>
 </aside>
 <div id="map"><button id="panel-toggle" aria-label="Afficher ou masquer le panneau">◀</button><div id="statut" role="status"></div>
+  <div id="fonds" role="group" aria-label="Fond de carte"><button data-fond="carte" aria-pressed="true">Carte</button><button data-fond="photo" aria-pressed="false">Photo aérienne</button><p id="fond-avis" hidden>Fond du gouvernement indisponible dans cette vue. Carte simplifiée affichée.</p></div>
   <div id="legend"><div class="legend-title">Résidents (bâtiments)</div>
-    <div class="legend-item"><div class="legend-sw r" style="background:var(--white);box-shadow:0 0 0 2px var(--teal-l)"></div><span>Gagnent l’accès</span></div>
-    <div class="legend-item"><div class="legend-sw r" style="background:var(--teal)"></div><span>Ont déjà l’accès</span></div>
-    <div class="legend-item"><div class="legend-sw r" style="background:var(--muted)"></div><span>Sans accès</span></div>
+    <div class="legend-item"><div class="legend-sw r" style="background:var(--pt-gagne);box-shadow:0 0 0 2px var(--pt-halo)"></div><span>Gagnent l’accès</span></div>
+    <div class="legend-item"><div class="legend-sw r" style="background:var(--pt-acces)"></div><span>Ont déjà l’accès</span></div>
+    <div class="legend-item"><div class="legend-sw r" style="background:var(--pt-sans)"></div><span>Sans accès</span></div>
     <div class="legend-item"><div class="legend-sw" style="background:var(--defav)"></div><span>Secteur défavorisé (quintiles 4 et 5)</span></div>
     <div class="legend-item"><div class="legend-sw" style="background:var(--parc)"></div><span>Parc existant</span></div></div>
   <div id="methodo"><button id="methodo-btn">Méthode et limites</button><div id="methodo-content">
@@ -55,5 +56,5 @@
     <h4 style="margin-top:12px">Limites</h4>
     <p>Un accès possible n’est pas un usage : l’outil ne prédit ni la fréquentation ni les effets sur la santé. Un parc ou un passage absent d’OpenStreetMap crée un faux manque. Les entrées réelles des parcs ne sont pas connues. L’indice décrit un secteur, et non chaque personne.</p>
     <p>Terrain, coût, pente et milieux humides ne sont pas vérifiés. Les parcs n’ont pas été validés par la Ville. Ce pilote sert à explorer, pas à décider seul.</p>
-    <p class="src">Sources : OpenStreetMap (ODbL), Overture Maps 2026-12-16, INSPQ 2021 (CC-BY 4.0) · Santé Québec Laurentides, Direction de santé publique · Mise à jour 2026-12-22</p></div></div>
+    <p class="src">Fonds de carte : © Gouvernement du Québec · Données : OpenStreetMap (ODbL), Overture Maps 2026-12-16, INSPQ 2021 (CC-BY 4.0) · Santé Québec Laurentides, Direction de santé publique · Mise à jour 2026-12-22</p></div></div>
 </div></div></div>

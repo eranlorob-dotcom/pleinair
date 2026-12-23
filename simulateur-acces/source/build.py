@@ -7,7 +7,7 @@ h='''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulateur d’accès au plein air de proximité</title>
-<meta name="claude:search" content="Carte interactive de Saint-Jérôme, sur fond marine, pour ajouter un parc, un sentier ou une voie cyclable et voir combien de résidents gagnent un accès au plein air de proximité. L’outil compare les secteurs défavorisés aux autres, documente les 6 A de l’accès et met des scénarios côte à côte. Autres noms : simulateur de scénarios, outil d’équité d’accès aux parcs.">
+<meta name="claude:search" content="Carte interactive de Saint-Jérôme, sur les fonds de carte du gouvernement du Québec, pour ajouter un parc, un sentier ou une voie cyclable et voir combien de résidents gagnent un accès au plein air de proximité. L’outil compare les secteurs défavorisés aux autres, documente les 6 A de l’accès et met des scénarios côte à côte. Autres noms : simulateur de scénarios, outil d’équité d’accès aux parcs.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>

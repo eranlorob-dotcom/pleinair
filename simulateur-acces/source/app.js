@@ -12,11 +12,21 @@ const net=o=>o.map(({avis,...x})=>x);
 const map=L.map('map',{zoomControl:false,doubleClickZoom:false,preferCanvas:false}).setView([45.785,-74.005],13);
 L.control.zoom({position:'topright',zoomInTitle:'Agrandir',zoomOutTitle:'Réduire'}).addTo(map);
 map.attributionControl.setPrefix(false);
+// Fonds du gouvernement du Québec, tels que publiés par IGO : https://github.com/infra-geo-ouverte/sdg
+// Les tuiles sont lues en direct et ne sont pas copiées dans le dépôt. Sans elles, l’outil dessine sa propre carte.
 let tuiles=false;
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://carto.com/">CARTO</a> · Santé Québec Laurentides',maxZoom:18,subdomains:'abcd'}).on('tileload',()=>{if(!tuiles){tuiles=true;fond.dessine();rues.dessine();}}).addTo(map);
+const QC='© <a href="https://www.quebec.ca/droit-auteur">Gouvernement du Québec</a> · Données : © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture Maps, INSPQ';
+const FONDS={carte:'carte_gouv_qc_public@EPSG_3857/{z}/{x}/{-y}.png',photo:'orthos@EPSG_3857/{z}/{x}/{-y}.jpeg'}, couches={};
+for(const k in FONDS)couches[k]=L.tileLayer('https://carto.msp.gouv.qc.ca/tms/1.0.0/'+FONDS[k],{attribution:QC,maxZoom:18}).on('tileload',()=>etatFond(k,true));
+let fondActif='carte';
+function etatFond(k,ok){if(k!==fondActif||(ok&&tuiles===k))return;tuiles=ok?k:false;document.documentElement.classList.toggle('clair',tuiles==='carte');document.documentElement.classList.toggle('photo',tuiles==='photo');
+  $('fond-avis').hidden=true;zones.forEach(l=>l.setStyle(styleZone(l.q)));fond.dessine();rues.dessine();if(R)rendu();}
+function choisirFond(k){map.removeLayer(couches[fondActif]);fondActif=k;couches[k].addTo(map);document.querySelectorAll('[data-fond]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fond===k));
+  tuiles=false;etatFond(k,false);clearTimeout(choisirFond.h);choisirFond.h=setTimeout(()=>{$('fond-avis').hidden=!!tuiles;},6000);}
+const styleZone=q=>({color:css('--trait-zone'),fillColor:css('--defav'),fillOpacity:q>=4?+css('--defav-op'):0}), zones=[];
 const sw=(c)=>L.latLng(c[1],c[0]), ring=r=>r.map(q=>[q[1],q[0]]);
 map.createPane('zones').style.zIndex=350;
-D.da.forEach((d,i)=>{const l=L.polygon(d.r.map(r=>[ring(r)]),{pane:'zones',weight:.6,color:css('--line'),fillColor:css('--defav'),fillOpacity:d.q>=4?.62:0,interactive:true}).addTo(map);
+D.da.forEach((d,i)=>{const l=L.polygon(d.r.map(r=>[ring(r)]),{pane:'zones',weight:.6,...styleZone(d.q),interactive:true}).addTo(map);l.q=d.q;zones.push(l);
   l.bindTooltip(()=>{let t=0,a=0,b=0;for(let k=0;k<E.B;k++)if(E.ba[k]===i){t+=E.bw[k];if(av[k])a+=E.bw[k];if(ap[k])b+=E.bw[k];}
     return '<div class="tt-nom">'+(d.q?'Quintile '+d.q+(d.q>=4?', secteur défavorisé':''):'Sans indice')+'</div><div class="tt-mrc">'+fmt(d.p)+' résidents</div><div>Accès : '+fmt(100*a/t)+' %'+(S.items.length?', puis '+fmt(100*b/t)+' %':'')+'</div>';},{className:'muni-tooltip',sticky:true,direction:'top',offset:[0,-8]});});
 const Toile=L.Layer.extend({onAdd(m){this.m=m;const c=this.c=L.DomUtil.create('canvas','leaflet-zoom-hide');c.style.pointerEvents='none';m.getPane(this.p).appendChild(c);m.on('moveend zoomend resize viewreset',this.dessine,this);this.dessine();},
@@ -32,9 +42,10 @@ const rues=new Toile('zones',(g,P,s,z)=>{
   g.fillStyle=css('--parc');D.parks.forEach(p=>poly(g,P,[p.r]));
   if(tuiles)return;for(const gros of [0,1]){g.beginPath();for(let k=0;k<E.M;k++){const f=E.ef[k];if(((f&8)?1:0)!==gros||(z<14&&f&4))continue;const a=E.ek[2*k],b=E.ek[2*k+1],p=P(E.X(a),E.Y(a)),q=P(E.X(b),E.Y(b));if(Math.max(p[0],q[0])<0||Math.max(p[1],q[1])<0||Math.min(p[0],q[0])>s.x||Math.min(p[1],q[1])>s.y)continue;g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);}
     g.strokeStyle=css(gros?'--rue2':'--rue');g.lineWidth=gros?(z>14?3:1.6):(z>14?1.6:.7);g.stroke();}});
-const gens=new Toile('gens',(g,P,s,z)=>{if(!ap)return;const r=z<13?1.1:z<14?1.6:z<15?2.3:z<16?3.4:5, t=[[css('--muted'),r],[css('--teal'),r],[css('--white'),r*1.35]];
-  for(const c of [0,1,2]){if(c===2){g.shadowColor=css('--teal-l');g.shadowBlur=5;}g.fillStyle=t[c][0];const q=t[c][1];g.beginPath();for(let i=0;i<E.B;i++){const k=av[i]?1:ap[i]?2:0;if(k!==c)continue;const p=P(E.bx[2*i]/2,E.bx[2*i+1]/2);if(p[0]<-5||p[1]<-5||p[0]>s.x+5||p[1]>s.y+5)continue;g.moveTo(p[0]+q,p[1]);g.arc(p[0],p[1],q,0,7);}g.fill();}g.shadowBlur=0;});
+const gens=new Toile('gens',(g,P,s,z)=>{if(!ap)return;const r=z<13?1.1:z<14?1.6:z<15?2.3:z<16?3.4:5, t=[[css('--pt-sans'),r],[css('--pt-acces'),r],[css('--pt-gagne'),r*1.35]];
+  for(const c of [0,1,2]){if(c===2){g.shadowColor=css('--pt-halo');g.shadowBlur=5;}g.fillStyle=t[c][0];const q=t[c][1];g.beginPath();for(let i=0;i<E.B;i++){const k=av[i]?1:ap[i]?2:0;if(k!==c)continue;const p=P(E.bx[2*i]/2,E.bx[2*i+1]/2);if(p[0]<-5||p[1]<-5||p[0]>s.x+5||p[1]>s.y+5)continue;g.moveTo(p[0]+q,p[1]);g.arc(p[0],p[1],q,0,7);}g.fill();}g.shadowBlur=0;});
 fond.addTo(map);rues.addTo(map);gens.addTo(map);
+document.querySelectorAll('[data-fond]').forEach(b=>{b.onclick=()=>choisirFond(b.dataset.fond);L.DomEvent.disableClickPropagation(b);});choisirFond('carte');
 const calque=L.layerGroup().addTo(map), brouillon=L.layerGroup().addTo(map);
 
 /* ----- scénario ----- */
@@ -57,8 +68,8 @@ function rendu(){
     '<details'+(it.ouvert?' open':'')+'><summary>Fiche du projet</summary><div class="deux">'+(it.t==='site'?'<label class="ch">Superficie (ha)<input type="number" min="0.1" max="500" step="0.1" value="'+it.ha+'" data-ha></label>':'')+FICHE.map(f=>'<label class="ch">'+f[1]+'<select data-f="'+f[0]+'"><option value="">À documenter</option>'+f[2].map(v=>'<option'+(it.fiche[f[0]]===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')+'</div></details></div>';}).join(''):'<p>Aucun projet pour l’instant.</p>';
   six();comparer();
   calque.clearLayers();S.items.forEach(it=>{const sel=it.id===S.sel,c=css('--teal-l');
-    if(it.t==='site'){L.circle([it.lat,it.lng],{radius:E.rayon(it.ha),color:css('--white'),weight:sel?3:2,fillColor:css('--blue'),fillOpacity:.85}).addTo(calque).bindTooltip(esc(it.nom),{className:'muni-tooltip'}).on('click',()=>{if(!outil){S.sel=it.id;rendu();}});}
-    else L.polyline(geo(it),{color:it.t==='velo'?css('--blue-l'):css('--white'),weight:sel?6:4,dashArray:it.t==='lien'?'2 9':null,lineCap:'round'}).addTo(calque).bindTooltip(esc(it.nom),{className:'muni-tooltip',sticky:true});});
+    if(it.t==='site'){L.circle([it.lat,it.lng],{radius:E.rayon(it.ha),color:css('--trace'),weight:sel?3:2,fillColor:css('--blue'),fillOpacity:.85}).addTo(calque).bindTooltip(esc(it.nom),{className:'muni-tooltip'}).on('click',()=>{if(!outil){S.sel=it.id;rendu();}});}
+    else L.polyline(geo(it),{color:it.t==='velo'?css('--trace-velo'):css('--trace'),weight:sel?6:4,dashArray:it.t==='lien'?'2 9':null,lineCap:'round'}).addTo(calque).bindTooltip(esc(it.nom),{className:'muni-tooltip',sticky:true});});
   gens.dessine();
 }
 function six(){const it=S.items.find(i=>i.id===S.sel)||S.items[S.items.length-1], v=k=>it&&it.fiche[k]?esc(it.fiche[k]):'', m='<span class="manque">À documenter</span>';
@@ -80,9 +91,9 @@ function choisir(t){outil=outil===t?null:t;pts=[];brouillon.clearLayers();docume
   $('statut').textContent=outil==='site'?'Cliquez pour placer le site':'Cliquez pour tracer';
   $('quitter').onclick=()=>choisir(outil);if($('finir'))$('finir').onclick=finir;
   if(innerWidth<=800&&ouvert)bascule();}
-function apercu(){brouillon.clearLayers();if(!pts.length)return;const c=css('--white');
+function apercu(){brouillon.clearLayers();if(!pts.length)return;const c=css('--trace');
   if(outil==='lien'){L.polyline(pts,{color:c,weight:4,dashArray:'2 9',interactive:false}).addTo(brouillon);pts.forEach(p=>L.circleMarker(p,{radius:5,color:c,fillColor:css('--teal'),fillOpacity:1,weight:2,interactive:false}).addTo(brouillon));$('statut').textContent=pts.length>1?fmt(E.longueur(pts))+' m · double-clic pour terminer':'Cliquez le point suivant';}
-  if(outil==='velo'){const l=[].concat(...pts.map(p=>p.edges||[]));if(l.length)L.polyline(geo({t:'velo',edges:l}),{color:css('--blue-l'),weight:5,interactive:false}).addTo(brouillon);pts.forEach(p=>L.circleMarker(E.versLL(E.X(p.n),E.Y(p.n)),{radius:5,color:c,fillColor:css('--blue'),fillOpacity:1,weight:2,interactive:false}).addTo(brouillon));$('statut').textContent=l.length?fmt(E.longueurAretes(l))+' m · double-clic pour terminer':'Cliquez la fin de la voie';}
+  if(outil==='velo'){const l=[].concat(...pts.map(p=>p.edges||[]));if(l.length)L.polyline(geo({t:'velo',edges:l}),{color:css('--trace-velo'),weight:5,interactive:false}).addTo(brouillon);pts.forEach(p=>L.circleMarker(E.versLL(E.X(p.n),E.Y(p.n)),{radius:5,color:c,fillColor:css('--blue'),fillOpacity:1,weight:2,interactive:false}).addTo(brouillon));$('statut').textContent=l.length?fmt(E.longueurAretes(l))+' m · double-clic pour terminer':'Cliquez la fin de la voie';}
   $('finir').disabled=pts.length<2;}
 function clic(e){if(!outil)return;const {lat,lng}=e.latlng;
   if(outil==='site'){const ha=+$('ha').value;choisir('site');ajouter({t:'site',lat,lng,ha});return;}
